@@ -1,0 +1,598 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+  pdftitle={An escaping set without a spider's web at order one quarter},pdfauthor={Ali Uyar}]{hyperref}
+\usepackage{bookmark}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\detokenize{#1}}}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\textbf{An escaping set without a spider's web}\\[4pt]
+\large A transcendental entire function of order one quarter}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev}{aliuyar.dev}}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a transcendental entire function of order $1/4$ and an
+unbounded connected open set on which every orbit visits the closed
+disk of radius~$3$ infinitely often. No bounded open set with escaping
+boundary can meet this open set. This gives negative answers to
+Bergweiler and Rempe's Question~7.42(b) and (c) and disproves
+Conjecture~3.3 of Nicks, Rippon and Stallard. The construction inserts
+a return to a bounded disk between finite polynomial blocks. A quadratic
+factor in the derivative prescribes the first critical value, and a
+second critical point brings the returning orbits into the next block.
+Question~7.42(a), on connectedness of the escaping set, remains open here.
+\end{abstract}
+
+\noindent\small\textbf{MSC 2020.} 37F10, 30D15. \quad
+\textbf{Keywords.} Entire functions, escaping sets, spider's webs.\par
+\noindent\textbf{Preprint and Lean sources.} \doi{10.5281/zenodo.25695903} \quad $\cdot$ \quad \href{https://aliuyar.dev/math/order-quarter-escaping-spider-web/}{Project page}\\*
+\url{https://github.com/aliuyar1234/order-quarter-escaping-spider-web-lean4}.\par
+\medskip\noindent\textbf{Status.} Lean 4 checks the main theorems end to end using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Independent human peer review is pending.\par\normalsize
+
+\section{Introduction}
+
+For a nonconstant entire function $f$, write $f^n$ for its $n$th iterate, with
+$f^0$ the identity. Put
+\[
+ I(f)=\{z:|f^n(z)|\to\infty\},\qquad M(r,f)=\max_{|z|=r}|f(z)|,\qquad
+ \rho(f)=\limsup_{r\to\infty}\frac{\log\log M(r,f)}{\log r}.
+\]
+A \emph{spider's web} is a connected set $W\subset\mathbb C$ for which
+there are increasing bounded simply connected domains $G_n$ covering
+$\mathbb C$ with $\partial G_n\subset W$. Bergweiler and Rempe
+\cite[Question~7.42]{BR} ask whether, for transcendental entire
+functions of order below $1/2$, the escaping set must be connected,
+whether it must be a spider's web, and whether a bounded simply connected
+domain meeting the Julia set can always be found on whose boundary
+the iterates escape uniformly.
+
+The last two questions have a common obstruction. If some connected
+unbounded set misses $I(f)$, then every bounded open set that meets it
+has a nonescaping boundary point. The same observation applies to
+images of bounded domains. We first record the precise result.
+
+\begin{theorem}[\texttt{orderQuarterObstruction}]\label{main}
+There is a transcendental entire function $f$ of order $1/4$ with
+$M(r,f)>1$ for every $r\ge3$ satisfying the following properties.
+\begin{enumerate}
+\item Some unbounded connected open set $U\subset\mathbb C$ satisfies
+\[
+ \forall z\in U\quad\forall N\in\mathbb N\quad
+ \exists n\ge N\quad |f^n(z)|\le3.
+\]
+\item There is no countable cover of $\mathbb C$ by bounded open sets
+whose boundaries lie in $I(f)$.
+\item On every bounded open set $V$ for which $f^n\to\infty$ uniformly
+on $\partial V$, the family of iterates is normal.
+\end{enumerate}
+\end{theorem}
+
+Normality on $V$ means that for every sequence of indices $a_n$ there
+is a strictly increasing subsequence selector $\phi$ such that
+$f^{a_{\phi(n)}}$ converges locally uniformly in the spherical metric
+to a continuous map $V\to\widehat{\mathbb C}$. The same subsequence
+must work on all compact subsets of $V$. The Julia set $J(f)$ is the
+complement of the points having a neighborhood of normality.
+
+For $0<\epsilon<1$ let $\mu_\epsilon(r)=M(r,f)^\epsilon$. In the
+definition of the quite fast escaping set $Q(f)$ we allow every $R>0$
+such that $\mu_\epsilon(r)>r$ for all $r\ge R$. A point $z$ belongs to
+$Q(f)$ if for some such $\epsilon,R$ and some integer $\ell\ge0$,
+\[
+ |f^{n+\ell}(z)|\ge\mu_\epsilon^n(R)\qquad(n\ge0).
+\]
+
+\begin{corollary}\label{answers}
+The following assertions about all transcendental entire functions of
+order less than $1/2$ are false.
+\begin{enumerate}
+\item[\textup{(b)}] $I(f)$ is a spider's web
+\textup{(\texttt{q742b}, \cite[Question~7.42(b)]{BR})}.
+\item[\textup{(c)}] There exists a bounded simply connected domain $V$
+meeting $J(f)$ with $f^n\to\infty$ uniformly on $\partial V$
+\textup{(\texttt{q742c}, \cite[Question~7.42(c)]{BR})}.
+\item[\textup{(Q)}] $Q(f)$ contains a spider's web
+\textup{(\texttt{nrs33}, \cite[Conjecture~3.3]{NRS})}.
+\end{enumerate}
+The same function witnesses all three failures.
+\end{corollary}
+
+\subsection*{Deductions from the return property}
+Suppose $f$ is transcendental entire and $U$ is as in part~1 of
+Theorem~\ref{main}. Then $U\cap I(f)=\varnothing$. A bounded open set
+$V$ meeting $U$ has points of $U$ both inside $V$ and outside
+$\overline V$. Connectedness forces $\partial V\cap U\ne\varnothing$.
+This proves part~2, even for covers of arbitrary cardinality, and
+excludes a spider's web contained in $I(f)$.
+
+Now assume uniform escape on $\partial V$. For each $n$, openness of
+$f^n$ and compactness of $\overline V$ give
+\[
+ \partial f^n(V)\subset f^n(\partial V)\subset I(f).
+\]
+Thus $f^n(V)$ misses $U$, and so does $f^n(\overline V)$. Fix $a\in U$.
+The functions $1/(f^n-a)$ are holomorphic near $\overline V$ and
+converge uniformly to zero on $\partial V$. The maximum principle gives
+the same convergence on $V$. Thus the iterates tend uniformly to
+infinity there. Any sequence of indices has a constant subsequence or
+one tending to infinity, which proves part~3 and excludes~(c).
+
+Finally $a_n=\mu_\epsilon^n(R)$ increases to infinity. Indeed, if it
+had a finite limit $s$, take $|w|=s$ with $|f(w)|=M(s,f)$. Passing to
+the limit in $|f(a_nw/s)|^\epsilon\le a_{n+1}$ gives
+$\mu_\epsilon(s)\le s$, a contradiction. Hence $Q(f)\subset I(f)$,
+which excludes~(Q). This proves Corollary~\ref{answers} once the
+function and $U$ are constructed. An unbounded connected subset of
+$\mathbb C\setminus I(f)$ need not separate two escaping points.
+We draw no conclusion about Question~7.42(a).
+
+\section{The finite polynomial blocks}\label{blocks}
+
+We use the finite polynomial construction of \cite[Proposition~2]{Uyar}.
+Its earlier application produced an unbounded escaping Fatou component.
+Here we interrupt the outward motion after every finite block. The
+reason this is possible is that the last step of a block requires only
+an output disk, whereas earlier steps also require a path at the output.
+We describe exactly the finite result used below.
+
+A stage consists of a polynomial $P$ of sufficiently large even degree
+$d$, a center $y$, an elapsed time $s\in\mathbb N$, and a target
+$T=d^q E$ with $q\in\mathbb N$. Write $L=\log|y|$. The conditions are
+\begin{align*}
+ &P(0)=0,\qquad P'(z)=da\prod_{\nu=1}^{d-1}(z-b_\nu),\qquad a\ne0,\\
+ &d\le L\le d^2,\qquad |\log|a||\le L,\qquad |b_\nu|\le e^{L/10},\\
+ &s\le d^{0.1},\qquad 1<T\le\exp(d^{1/4}),\qquad 1/100<E\le d/100.
+\end{align*}
+Define
+\[
+ \epsilon_d=e^{-d^{0.95}},\quad D_d(c)=\{z:|z/c-1|<\epsilon_d\},\quad
+ B=\exp(L\exp(2d^{1/4})),\quad
+ \sigma_d=e^{-d^{0.88}},\quad \delta_d=e^{-d^4}.
+\]
+We say that an entire $g$ \emph{fits} this stage with phase $b$ if
+\begin{equation}\label{fits}
+ g(0)=0,\quad g'=bP'(1+e),\quad |b|=1,\quad
+ |b-1|\le\sigma_d,\quad \sup_{|z|\le B}|e(z)|\le\delta_d
+\end{equation}
+for an entire $e$. The center used for $g$ is $by$.
+
+For a set $H$ with $g^{-1}(H)\subset H$, the path condition at center
+$c$ means $D_d(c)\subset H$ and the existence of a continuous path
+$\gamma=c\exp Z$ in $H$ on $[0,1]$ with continuous $Z$, $Z(0)=0$,
+$|\gamma(1)|=|c|^T$, and
+\[
+ |\operatorname{Im} Z|\le e^{-d^{0.80}},\qquad
+ |\operatorname{Im} Z|\le20\operatorname{Re} Z
+ \quad\text{where }|\gamma/c-1|\ge\epsilon_d/2.
+\]
+The bounds on the argument allow successive applications of the finite
+result. Only the endpoint modulus will matter after the block.
+
+\paragraph{Common estimates.}
+Use $Q,D,Y,s',T',B'$ for the output data. In both kinds of step
+$s'>s$, $B'\ge B$ and $Q'=\omega P' F$ with $|\omega|=1$, where
+$F$ is a product of at most four factors $(1-z/\zeta)^\nu$. We require
+\begin{align}
+ &|\zeta|\ge2^s,\qquad \nu\le|\zeta|^{1/4},\qquad
+ p\ge |h|^{1/4}/2\ \text{for one factor }(1-z/h)^p,\label{factor}\\
+ &|\omega-1|\le\sigma_d/4,\quad
+ \sup_{|z|\le B}|F(z)-1|\le\delta_d/4,\quad
+ \sigma_D\le\sigma_d/2,\quad \delta_D\le\delta_d/2.\label{tail}
+\end{align}
+These estimates allow the choice of a step before the subsequent
+perturbations are known.
+
+\begin{lemma}[Ordinary step, {\cite[Proposition~2]{Uyar}}]\label{ordinary}
+Every stage as above admits an output stage satisfying
+\eqref{factor}--\eqref{tail}. For every $g$ fitting the output with
+phase $b$ we have
+\[
+ g^{s'-s}(D_d(b\omega y))\subset D_D(bY).
+\]
+The following table gives the output parameters and the hypothesis
+needed at $bY$ to obtain the path condition at $b\omega y$ for any
+$H$ with $g^{-1}(H)\subset H$.
+\begin{center}\normalfont
+\begin{tabular}{@{}lll@{}}
+\toprule
+Input & Output & Hypothesis at output\\
+\midrule
+$E>1.22$ & $q'=q,\ E'=0.88E$ & Path condition\\
+$E\le1.22,\ q>0$ & $q'=q-1,\ E'=0.001D$ & Path condition\\
+$E\le1.22,\ q=0$ & $T'=(2D)^{s'+2}$ & $D_D(bY)\subset H$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+The version stated here follows from the finite estimates in
+\cite{Uyar} and is proved as \texttt{Baker.oneStep} in
+\texttt{Audit/Routes.lean}. In the first two rows the pair
+$(q,\lceil10E\rceil)$ decreases lexicographically. Indeed,
+$10(E-0.88E)>1$ in the first row. Thus a block ends after finitely
+many steps with the third row.
+
+We maintain the additional normalization
+\begin{equation}\label{origin}
+ P(z)=\alpha z^{d_0}+O(z^{d_0+1})\quad(z\to0),\qquad
+ d_0\ge2,\qquad |\alpha|=1 .
+\end{equation}
+It holds for the initial monomial and is preserved because $F(0)=1$
+and $\omega$ has modulus one.
+
+\section{Inserting a bounded return}\label{return}
+
+\begin{lemma}[Return step]\label{reset}
+For every sufficiently large stage satisfying \eqref{origin} there is
+an output stage satisfying \eqref{factor}--\eqref{tail} with $\omega=1$
+and $T'=(2D)^{s'+2}$. There is an integer $0<l<s'-s$ such that
+for every $g$ fitting the output with phase $b$,
+\[
+ g^l(D_d(by))\subset\overline D(0,3),\qquad
+ g^{s'-s}(D_d(by))\subset D_D(bY).
+\]
+\end{lemma}
+
+We prove the lemma in the following steps. All asymptotic estimates
+are uniform as $d\to\infty$ under the stage conditions.
+
+\subsection{Two model orbits}
+
+Let $A(z)=az^d$, $k=\lfloor d^{0.90}/\log d\rfloor$, $h=A^k(y)$
+and $R=|h|$. Since
+\[
+ \log|A^i(v)|=d^i\log|v|+\frac{d^i-1}{d-1}\log|a|\qquad(v\ne0),
+\]
+we have $\log R=(1+O(1/d))d^k L$ and
+$\log\log R=d^{0.90}+O(\log d)$. In particular
+$\log B+d^{10}=o(\log R)$.
+
+There exist $|t|\le2$ and $j\le d^3$ with
+\begin{equation}\label{cross}
+ |P^i(t)|\le e^{0.60L}\quad(0\le i\le j),\qquad
+ |P^j(t)|=e^{0.60L}.
+\end{equation}
+By \eqref{origin}, the first nonzero coefficient of $P^n$ has modulus
+one and degree $d_0^n$. Cauchy's estimate gives
+$M(2,P^n)\ge2^{d_0^n}$, exceeding $e^{0.60L}$ by $n=d^3$.
+Take the first $j$ for which the maximum reaches or exceeds this
+threshold. Continuity along the segment from zero to a maximizing
+point gives $t$, and minimality gives the bounds for earlier iterates.
+
+Put $w=P^j(t)$ and $X=A^{k+1}(w)$. The same identity gives
+\[
+ \log|A^k(w)|=(0.60+O(1/d))\log R,\qquad
+ \log|X|=(0.60+O(1/d))d\log R.
+\]
+Thus $|X|\ge R^{70}$, while even the final input to the second model
+orbit has modulus below $R^{0.65}$. This leaves room to approximate
+both orbits by the same monomial before they reach $h$ and $X$.
+
+\subsection{Prescribing the critical value}
+
+Take the even integers $p=2\lfloor R^{1/4}/2\rfloor$ and
+$m=2\lfloor10^{-6}p/2\rfloor$. For $i=0,2$ set
+\[
+ V_i=\int_0^h z^iP'(z)(1-z/h)^p(1-z/X)^m\,dz.
+\]
+With $\mathrm B$ denoting Euler's beta integral, we claim that
+\begin{equation}\label{beta}
+ V_i=da h^{d+i}\mathrm B(d+i,p+1)(1+o(1)).
+\end{equation}
+Indeed, writing $z=hv$ and dividing by $da h^{d+i}$ gives the
+integrand $v^i\prod_\nu(v-b_\nu/h)(1-v)^p(1-hv/X)^m$.
+The last factor is $1+o(1)$ uniformly on $[0,1]$.
+For $\Delta=e^{L/10}/R$ and $n=d+i-1$, expansion bounds the absolute
+difference between $v^i\prod_\nu(v-b_\nu/h)$ and $v^n$ by
+$(v+\Delta)^n-v^n$. Substituting $u=(v+\Delta)/(1+\Delta)$ gives
+\[
+ \int_0^1(v+\Delta)^n(1-v)^p\,dv
+ \le (1+\Delta)^{n+p+1}\mathrm B(n+1,p+1).
+\]
+As $(n+p+1)\Delta=o(1)$, this also controls the integral of the
+absolute value and proves \eqref{beta}.
+
+Using $\mathrm B(d,p+1)=(d-1)!/\prod_{i=1}^d(p+i)$ we get
+$\log|V_0|=(0.75+o(1))d\log R$. Define
+\begin{equation}\label{tuning}
+ c=\frac{V_0-t}{V_2},\qquad
+ Q'(z)=P'(z)(1-z/h)^p(1-z/X)^m(1-cz^2),\qquad Q(0)=0.
+\end{equation}
+Then $Q(h)=V_0-cV_2=t$ exactly. Taking the ratio in \eqref{beta} yields
+\[
+ |c|=(1+o(1))\frac{(p+d+1)(p+d+2)}{R^2d(d+1)}.
+\]
+The two roots $\pm u$ of the quadratic therefore satisfy
+$R^{0.74}\le |u|\le R^{0.76}$. In particular the new degree
+$D=d+p+m+2$ is even. The four factors at $h,X,u,-u$ satisfy
+\eqref{factor} since $s\le d^{0.1}$. On $|z|\le B$ the sum of
+$\nu |z/\zeta|$ over them is $O(BR^{-0.74})=o(\delta_d)$.
+Expansion of the product bounds $|F-1|$ by the exponential of this
+sum minus one. Since $D\sim(1+10^{-6})R^{1/4}$, this gives
+\eqref{tail} with $\omega=1$.
+
+\subsection{Size of the output and contraction near the second point}
+
+Let $Y=Q(X)$, $L'=\log|Y|$, $N=d+p+2$, $A_0=da(-1/h)^p(-c)$
+and $K=A_0X^N$. List the $N-1$ roots of $Q'$ other than the $m$
+copies of $X$ as $b'_\nu$. All have modulus at most $R$. As above,
+now with $\Delta=R/|X|$, we obtain
+\[
+ \frac{Y}{K}=\int_0^1\prod_{\nu=1}^{N-1}(v-b'_\nu/X)(1-v)^m\,dv
+       =(1+o(1))\mathrm B(N,m+1).
+\]
+Integrating $v^{N-1}(1-v)^m$ on $[0.90,0.91]$ gives a lower bound
+$0.01(0.90)^{N-1}(0.09)^m$. Hence $e^{-0.3p}\le |Y/K|\le2$ and
+\begin{align*}
+ \log|A_0|&=-p\log R+O(\log R+L+\log d),\\
+ L'&=\log|A_0|+N\log|X|+O(p)=(1+o(1))p\log|X|.
+\end{align*}
+The new leading coefficient is $a'=A_0(-1/X)^m/D$. As
+$\log R=o(\log|X|)$, $\log|X|=o(p)$ and $m/p\to10^{-6}$,
+we have $D\le L'\le D^2$, $|\log|a'||\le L'$ and $|X|\le e^{L'/10}$.
+In particular $B'=\exp(L'\exp(2D^{1/4}))\ge B$.
+
+Suppose $g$ fits the output with phase $b$. The absolute integral
+bound gives $|g(X)-bY|\le2|K|\delta_D$. For $|z/X-1|\le\eta=o(1)$
+integration along $[X,z]$ yields
+\[
+ \frac{|g(z)-g(X)|}{|K|}
+ \le 2\eta^{m+1}(1+\eta+R/|X|)^{N-1}.
+\]
+The logarithm of the right side divided by $p$ tends to $-\infty$
+for $\eta>0$. Combining this with $|Y/K|\ge e^{-0.3p}$ and
+$D^{0.95}=o(p)$ proves
+\begin{equation}\label{capture}
+ |z/X-1|\le\eta=o(1)\quad\Longrightarrow\quad g(z)\in D_D(bY).
+\end{equation}
+
+\subsection{Following the orbits}
+
+For $|z|\le R^{0.65}$, the factorization of $g'$ gives
+$g'=P'(1+\xi)$ with $|\xi|\le R^{-0.08}$. Indeed,
+$p|z|/R\le R^{-0.10}$, $m|z|/|X|\le R^{-68}$ and
+$|cz^2|\le R^{-0.18}$. The errors $\sigma_D,\delta_D$ are smaller.
+We use $|(1-v)^n-1|\le e^{n|v|}-1$ throughout. On
+$e^{L/2}\le |z|=r\le R^{0.65}$ it follows that
+\begin{equation}\label{mono}
+ \left|\frac{g(z)}{az^d}-1\right|\le e^{-0.35L}.
+\end{equation}
+In fact the ratio $g'(z)/(daz^{d-1})$ differs from one by at most
+$(1+R^{-0.08})(1+e^{L/10}/r)^{d-1}-1$. Apply the maximum principle
+to $g'(z)-daz^{d-1}$ inside the circle and integrate radially.
+The additional factor $d$ is absorbed since $L\ge d$.
+
+Write $v_i=A^i(v)$, $z_i=g^i(z_0)$ and $z_0=v\exp e_0$.
+As long as the inputs are in the annulus of \eqref{mono}, we can write
+$z_i=v_i\exp e_i$ by taking
+\[
+ e_{i+1}=d e_i+\operatorname{Log}\bigl(g(z_i)/(az_i^d)\bigr),\qquad
+ |e_{i+1}|\le d|e_i|+2e^{-0.35L}.
+\]
+If $|e_0|\le4\epsilon_d$, the resulting bound through time $k+1$ is
+$d^{k+1}(4\epsilon_d+2e^{-0.35L})=o(1)$. For both applications below
+the logarithms of all model input moduli stay a distance tending to
+infinity from the ends of the permitted interval. Induction therefore
+justifies each use of the bound.
+
+\paragraph{First orbit.}
+For $z\in D_d(by)$ start at $z_0=z$, $v=y$. We have
+$|b-1|\le\sigma_D=o(\epsilon_d)$. Up to index $k-1$ the logarithms
+of the model moduli increase from $L$ to $(1+o(1))\log R/d$.
+Consequently $g^k(z)/h=1+o(1)$ uniformly on the input disk.
+
+Integrating $g'-bQ'$ on $[0,h]$ gives
+$|g(h)-bt|\le\delta_D\exp(O(d\log R))$. Here $|1-z/h|\le1$,
+$|1-z/X|^m\le2$ and $|1-cz^2|\le1+R^{0.52}$ along the segment.
+On $[h,g^k(z)]$ we have $|1-z/h|\le1/2$ for large $d$.
+The remaining factors and segment length contribute at most
+$\exp(O(d\log R))$. Since $d\log R=o(p)$, we conclude that
+\[
+ |g^{k+1}(z)-t|\le 2\sigma_D+
+ (\delta_D+2^{-p})\exp(O(d\log R))\le R^{-1}.
+\]
+This is the bounded visit. The exact equality $Q(h)=t$ makes the
+phase error proportional to $|t|\le2$.
+
+\paragraph{Comparison with the old polynomial.}
+On $|z|\le2e^L$, the root formula bounds $|P'|$ by $e^{3dL}$,
+and integration gives $|g-P|\le R^{-0.08}e^{5dL}$. Applying these
+estimates successively to \eqref{cross} gives, for $0\le i\le j$,
+\[
+ |g^{k+1+i}(z)-P^i(t)|\le(j+1)e^{(3j+5)dL}R^{-0.08}\le R^{-0.07}.
+\]
+Indeed $j\le d^3$, $L\le d^2$ and $d^6=o(\log R)$. The reference
+points have modulus at most $e^{0.60L}$, so the estimate at each step
+keeps the next comparison inside the disk of validity.
+
+\paragraph{Second orbit.}
+Start now at $z_0=g^{k+1+j}(z)$, $v=w$. The initial logarithmic error
+is at most $2R^{-0.07}\le4\epsilon_d$. The logarithms of the model
+input moduli through index $k$ increase from $0.60L$ to
+$(0.60+O(1/d))\log R$. Thus $g^{2k+j+2}(z)/X=1+o(1)$, and
+\eqref{capture} puts $g^{2k+j+3}(z)$ in $D_D(bY)$.
+
+This proves both transfers in Lemma~\ref{reset} with $l=k+1$ and
+$s'=s+2k+j+3$. Since $s'\le D^{0.1}$ for large $d$, the new target
+$T'=(2D)^{s'+2}$ is at most $\exp(D^{1/4})$. Taking
+$q'=\lceil\log_D(100T')\rceil-1$ and $E'=T'/D^{q'}$ gives
+$1/100<E'\le D/100$. This completes the proof of the lemma.
+
+\section{The limiting entire function}\label{limit}
+
+Choose $d_0$ even and large enough for both lemmas. Start at
+$P_0(z)=z^{d_0}$, $y_0=e^{d_0}$, $s_0=0$, $q_0=2$, $E_0=4$.
+Apply Lemma~\ref{ordinary} through its last row, then
+Lemma~\ref{reset}, and repeat. The halving of $\delta_d$ ensures
+increasing degrees. Every block starts with $T=(2d)^{s+2}$.
+Index individual steps by $i\ge0$ and use subscripts for their data.
+The times are strictly increasing. In particular $s_i\ge i$ and
+$|y_i|\to\infty$.
+
+Define $f$ by its derivative and its value at the origin,
+\begin{equation}\label{product}
+ f'(z)=d_0 z^{d_0-1}\prod_{i\ge0}\omega_i F_i(z),\qquad f(0)=0.
+\end{equation}
+For $j\ge i$ we have $B_j\ge B_i$. Thus on $|z|\le B_i$ the sum of
+$|F_j(z)-1|$ over $j\ge i$ is bounded by $\delta_{d_i}/2$, by
+\eqref{tail}. Since $B_i\to\infty$, the product converges locally
+uniformly and its tail differs from one by at most
+$\exp(\delta_{d_i}/2)-1\le\delta_{d_i}$. The phases similarly have
+tail product $\beta_i$ with $|\beta_i|=1$ and
+$|\beta_i-1|\le\sigma_{d_i}$. Consequently $f$ fits every stage with
+phase $\beta_i$. The identity $\beta_i=\omega_i\beta_{i+1}$ makes
+the output and next input disks agree. In particular, with
+$c_i=\beta_i y_i$ and $\mathcal D_i=D_{d_i}(c_i)$,
+\[
+ f^{s_{i+1}-s_i}(\mathcal D_i)\subset\mathcal D_{i+1}.
+\]
+
+\subsection*{Exact order}
+The initial tail bound gives $|f'(1)|\ge1$. The points $h_i$ in
+\eqref{factor} have moduli tending to infinity and $f'(h_i)=0$.
+Hence $f$ is transcendental. Cauchy's estimate at $1$ gives
+$M(r,f)\ge(r-1)|f'(1)|>1$ for $r\ge3$.
+
+Fix $1/4<\tau<1$. By \eqref{factor}, summing over the at most four
+factors at each step gives
+\[
+ \sum_{i,\zeta}\nu|\zeta|^{-\tau}
+ \le4\sum_{i\ge0}2^{-s_i(\tau-1/4)}<\infty .
+\]
+Using $\log(1+t)\le C_\tau t^\tau$ for $t\ge0$ in \eqref{product}
+and integrating radially yields $\log M(r,f)=O_\tau(r^\tau)$.
+Thus $\rho(f)\le1/4$.
+
+Conversely, fix a factor $(1-z/h)^p$ as in \eqref{factor}, and write
+$R=|h|$. The entire quotient $f'(z)/(1-z/h)^p$ has modulus at least
+$2^{-p}$ at $1$. At some point of $|z|=5R$ it has at least this modulus,
+while the removed factor has modulus at least $4^p$ everywhere on the
+circle. Cauchy's estimate on the disk of radius $R$ about that point
+gives
+\[
+ M(6R,f)\ge R\,2^p,\qquad p\ge R^{1/4}/2 .
+\]
+Letting $R\to\infty$ along the steps yields $\rho(f)\ge1/4$.
+
+\newpage
+\section{An unbounded component of returning points}
+
+Let
+\[
+ H=\operatorname{int}\{z:|f^n(z)|\le3\ \text{for infinitely many }n\}.
+\]
+Continuity gives $f^{-1}(H)\subset H$. By the disk transfers and
+Lemma~\ref{reset}, every point of each $\mathcal D_i$ makes a bounded
+visit during each later return step. Since these disks are open,
+$\mathcal D_i\subset H$. In each ordinary block, start with the last
+output disk and apply Lemma~\ref{ordinary} backwards. The last row
+requires just this disk. Each preceding row now has the required path.
+At the start of the block we obtain a path in $H$ from $c_i$ to
+modulus $|y_i|^{T_i}$. No path has been pulled back through a return.
+
+Let $U$ be the component of $H$ containing $\mathcal D_0$. It is open,
+since $H$ is open in the plane. Suppose that $U$ is bounded. For every
+$s\ge0$, $f^s(U)\cap H$ is relatively open and relatively closed in
+$H$. Openness follows from the open mapping theorem. For closedness,
+if $f^s(z_n)\to w\in H$ with $z_n\in U$, a subsequence of $z_n$
+converges to $z\in\overline U$. Then $f^s(z)=w$, so $z\in H$ by
+backward invariance. Since $U$ is relatively closed in $H$, $z\in U$.
+It follows that any connected subset of $H$ meeting $f^s(U)$ is
+contained in $f^s(U)$.
+
+Choose a block start $i$ so late that $U\subset D(0,|y_i|)$ and
+abbreviate its data by $d,y,s,T,B$. The set $f^s(U)$ meets
+$\mathcal D_i$ because $f^s(\mathcal D_0)\subset\mathcal D_i$.
+Adjoining the path just constructed to $\mathcal D_i$ gives a connected
+subset of $H$. Its endpoint of modulus $|y|^T$ thus lies in $f^s(U)$.
+
+On the other hand, for $|y|\le r\le B$ integration of \eqref{product}
+gives
+\[
+ M(r,f)\le 2d_0 r^{d_0}(1+r)^{d-d_0}\le r^{2d}.
+\]
+Indeed all earlier roots have modulus at least one, their total
+multiplicity is $d-d_0$, and the remaining product has modulus at most
+two. The last inequality uses $r\ge e^d$. Starting at $|y|$, the
+successive bounds through time $s$ stay in the permitted range since
+\[
+ |y|^{(2d)^s}<|y|^{(2d)^{s+2}}=|y|^T<B.
+\]
+Thus every point in $f^s(U)$ has modulus strictly below $|y|^T$,
+contradicting the endpoint. This proves that $U$ is unbounded and
+completes the proof of Theorem~\ref{main} and Corollary~\ref{answers}.
+
+\newpage
+\section{Formal statements and source provenance}
+
+The four declarations in \texttt{Audit.lean} use Lean and Mathlib
+constants throughout their types. The order is an extended-real
+limit superior over real radii tending to infinity. The sphere is
+\texttt{OnePoint} applied to $\mathbb C$, with the uniformity of its
+compact Hausdorff topology. The proof of normality selects a single
+subsequence on each open set, as in Section~1.
+
+The proof comprises 102 modules. Of these, 84 are the MIT-licensed
+modules from \cite{Uyar} at
+\href{https://github.com/aliuyar1234/baker-conjecture-order-quarter-lean4/tree/cfb32252ffc05c61b843074f390dfeeb5bf0e9be}{commit \texttt{cfb3225}},
+with imports qualified for this repository. Only the finite step is
+needed from the earlier construction. The 18 new or adapted modules
+are grouped below by their role. Names other than \texttt{Audit}
+are relative to the \texttt{Audit} directory.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Part of the argument & Modules\\
+\midrule
+Orbit selection and tuning & \texttt{Seed342}, \texttt{Geometry342}, \texttt{Tune342}\\
+Local estimates & \texttt{Region342}, \texttt{Flatten342}, \texttt{Flights342}\\
+Iteration and contraction & \texttt{Track342}, \texttt{Capture342}, \texttt{Join342}\\
+Finite return and assembly & \texttt{Return342}, \texttt{WebStep}, \texttt{WebChain}\\
+Growth and unboundedness & \texttt{WebGrowth}, \texttt{WebStages}, \texttt{Reduction342}\\
+Consequences and public statements & \texttt{Boundary342}, \texttt{NRS342}, \texttt{Audit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The separate file \texttt{CheckStatements.lean} inspects the constants
+in the four theorem types. The repository records the build and
+kernel replay under Lean~4.37.0 and Mathlib~v4.37.0.
+
+\paragraph{Provenance.}
+AI coding agents operated by Ali Uyar assisted with mathematical development, Lean formalization, computation, testing, and exposition. The formal checks cover the Lean statements identified in this paper. Independent human peer review is pending.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{BR} W. Bergweiler and L. Rempe,
+\emph{The escaping set in transcendental dynamics},
+preprint (2025), \href{https://arxiv.org/abs/2507.11370}{arXiv:2507.11370}.
+
+\bibitem{NRS} D. A. Nicks, P. J. Rippon and G. M. Stallard,
+\emph{Eremenko's conjecture for functions with real zeros: the role
+of the minimum modulus}, Int. Math. Res. Not. IMRN \textbf{2021}
+(2021), no.~18, 13946--13974. \doi{10.1093/imrn/rnaa020}.
+
+\bibitem{Uyar} A. Uyar,
+\emph{An unbounded Fatou component at order one quarter},
+version~2, preprint and Lean sources (2026).
+\doi{10.5281/zenodo.25440597}.
+\end{thebibliography}
+\end{document}
